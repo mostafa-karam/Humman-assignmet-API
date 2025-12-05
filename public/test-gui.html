@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Auth API Testing GUI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .config-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .config-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 15px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #667eea;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        .button:hover {
+            transform: scale(1.05);
+        }
+
+        .button:active {
+            transform: scale(0.95);
+        }
+
+        .response-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .response-section h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .response-content {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .status-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .status-error {
+            background: #f56565;
+            color: white;
+        }
+
+        .token-display {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #ffc107;
+            word-break: break-all;
+        }
+
+        .hint {
+            background: #e7f3ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            color: #014361;
+            font-size: 14px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .copy-button {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .copy-button:hover {
+            background: #38a169;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔐 Multi-Auth API Testing GUI</h1>
+
+        <!-- API Base URL Configuration -->
+        <div class="config-section">
+            <h2>⚙️ Configuration</h2>
+            <div class="input-group">
+                <label>API Base URL:</label>
+                <input type="text" id="baseUrl" value="http://localhost:3000" placeholder="http://localhost:3000">
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('jwt')">🔑 JWT Auth</button>
+            <button class="tab-button" onclick="switchTab('apikey')">🗝️ API Key</button>
+            <button class="tab-button" onclick="switchTab('oauth')">🔐 OAuth 2.0</button>
+            <button class="tab-button" onclick="switchTab('public')">🌐 Public</button>
+        </div>
+
+        <!-- JWT Tab -->
+        <div id="jwt-tab" class="tab-content active">
+            <div class="hint">
+                💡 <strong>JWT Flow:</strong> First login to get a token, then use it to access protected resources.
+            </div>
+
+            <h3>Step 1: Login to Get JWT Token</h3>
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Username:</label>
+                    <input type="text" id="jwt-username" value="user1" placeholder="user1">
+                </div>
+                <div class="input-group">
+                    <label>Password:</label>
+                    <input type="password" id="jwt-password" value="password123" placeholder="password123">
+                </div>
+            </div>
+            <button class="button" onclick="jwtLogin()">Login & Get Token</button>
+
+            <div id="jwt-token-display" style="display: none;">
+                <h3 style="margin-top: 20px;">Your JWT Token:</h3>
+                <div class="token-display">
+                    <strong>Token:</strong> <span id="jwt-token-value"></span>
+                    <button class="copy-button" onclick="copyToClipboard('jwt-token-value')">Copy</button>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px;">Step 2: Access Protected Resource</h3>
+            <button class="button" onclick="testJwtEndpoint()">Test JWT Protected Endpoint</button>
+
+            <div id="jwt-response" class="response-section" style="display: none;">
+                <h3>Response:</h3>
+                <div id="jwt-status"></div>
+                <div class="response-content" id="jwt-response-content"></div>
+            </div>
+        </div>
+
+        <!-- API Key Tab -->
+        <div id="apikey-tab" class="tab-content">
+            <div class="hint">
+                💡 <strong>API Key Flow:</strong> Simply provide your API key in the X-API-Key header to access
+                protected resources.
+            </div>
+
+            <div class="input-group">
+                <label>API Key:</label>
+                <input type="text" id="apikey-value" value="api_key_12345" placeholder="api_key_12345">
+            </div>
+
+            <button class="button" onclick="testApiKeyEndpoint()">Test API Key Protected Endpoint</button>
+
+            <div id="apikey-response" class="response-section" style="display: none;">
+                <h3>Response:</h3>
+                <div id="apikey-status"></div>
+                <div class="response-content" id="apikey-response-content"></div>
+            </div>
+        </div>
+
+        <!-- OAuth Tab -->
+        <div id="oauth-tab" class="tab-content">
+            <div class="hint">
+                💡 <strong>OAuth 2.0 Flow:</strong> Three steps - Authorize, Exchange code for token, Access protected
+                resource.
+            </div>
+
+            <h3>Step 1: Get Authorization Code</h3>
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Client ID:</label>
+                    <input type="text" id="oauth-client-id" value="client_123" placeholder="client_123">
+                </div>
+                <div class="input-group">
+                    <label>Redirect URI:</label>
+                    <input type="text" id="oauth-redirect-uri" value="http://localhost:3000/callback"
+                        placeholder="http://localhost:3000/callback">
+                </div>
+            </div>
+            <button class="button" onclick="oauthAuthorize()">Get Authorization Code</button>
+
+            <div id="oauth-code-display" style="display: none;">
+                <h3 style="margin-top: 20px;">Authorization Code:</h3>
+                <div class="token-display">
+                    <strong>Code:</strong> <span id="oauth-code-value"></span>
+                    <button class="copy-button" onclick="copyToClipboard('oauth-code-value')">Copy</button>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px;">Step 2: Exchange Code for Access Token</h3>
+            <div class="input-group">
+                <label>Client Secret:</label>
+                <input type="password" id="oauth-client-secret" value="secret_123" placeholder="secret_123">
+            </div>
+            <div class="input-group">
+                <label>Authorization Code:</label>
+                <input type="text" id="oauth-code-input" placeholder="Paste code from Step 1">
+            </div>
+            <button class="button" onclick="oauthToken()">Exchange for Access Token</button>
+
+            <div id="oauth-token-display" style="display: none;">
+                <h3 style="margin-top: 20px;">Access Token:</h3>
+                <div class="token-display">
+                    <strong>Token:</strong> <span id="oauth-token-value"></span>
+                    <button class="copy-button" onclick="copyToClipboard('oauth-token-value')">Copy</button>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px;">Step 3: Access Protected Resource</h3>
+            <button class="button" onclick="testOauthEndpoint()">Test OAuth Protected Endpoint</button>
+
+            <div id="oauth-response" class="response-section" style="display: none;">
+                <h3>Response:</h3>
+                <div id="oauth-status"></div>
+                <div class="response-content" id="oauth-response-content"></div>
+            </div>
+        </div>
+
+        <!-- Public Tab -->
+        <div id="public-tab" class="tab-content">
+            <div class="hint">
+                💡 <strong>Public Endpoint:</strong> No authentication required! Anyone can access this.
+            </div>
+
+            <button class="button" onclick="testPublicEndpoint()">Test Public Endpoint</button>
+
+            <div id="public-response" class="response-section" style="display: none;">
+                <h3>Response:</h3>
+                <div id="public-status"></div>
+                <div class="response-content" id="public-response-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Store tokens
+        let jwtToken = '';
+        let oauthAccessToken = '';
+        let authCode = '';
+
+        // Switch tabs
+        function switchTab(tab) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Get base URL
+        function getBaseUrl() {
+            return document.getElementById('baseUrl').value;
+        }
+
+        // Display response
+        function displayResponse(elementId, statusElementId, response, status) {
+            const responseDiv = document.getElementById(elementId);
+            const statusDiv = document.getElementById(statusElementId);
+            const contentDiv = document.getElementById(elementId + '-content');
+
+            responseDiv.style.display = 'block';
+
+            const statusClass = status >= 200 && status < 300 ? 'status-success' : 'status-error';
+            statusDiv.innerHTML = `<span class="status-badge ${statusClass}">Status: ${status}</span>`;
+
+            contentDiv.textContent = JSON.stringify(response, null, 2);
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard!');
+            });
+        }
+
+        // JWT Login
+        async function jwtLogin() {
+            const username = document.getElementById('jwt-username').value;
+            const password = document.getElementById('jwt-password').value;
+
+            try {
+                const response = await fetch(`${getBaseUrl()}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    jwtToken = data.token;
+                    document.getElementById('jwt-token-value').textContent = jwtToken;
+                    document.getElementById('jwt-token-display').style.display = 'block';
+                }
+
+                displayResponse('jwt-response', 'jwt-status', data, response.status);
+            } catch (error) {
+                displayResponse('jwt-response', 'jwt-status', { error: error.message }, 500);
+            }
+        }
+
+        // Test JWT Endpoint
+        async function testJwtEndpoint() {
+            if (!jwtToken) {
+                alert('Please login first to get a JWT token!');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${getBaseUrl()}/api/jwt/data`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${jwtToken}`
+                    }
+                });
+
+                const data = await response.json();
+                displayResponse('jwt-response', 'jwt-status', data, response.status);
+            } catch (error) {
+                displayResponse('jwt-response', 'jwt-status', { error: error.message }, 500);
+            }
+        }
+
+        // Test API Key Endpoint
+        async function testApiKeyEndpoint() {
+            const apiKey = document.getElementById('apikey-value').value;
+
+            try {
+                const response = await fetch(`${getBaseUrl()}/api/apikey/data`, {
+                    method: 'GET',
+                    headers: {
+                        'X-API-Key': apiKey
+                    }
+                });
+
+                const data = await response.json();
+                displayResponse('apikey-response', 'apikey-status', data, response.status);
+            } catch (error) {
+                displayResponse('apikey-response', 'apikey-status', { error: error.message }, 500);
+            }
+        }
+
+        // OAuth Authorize
+        async function oauthAuthorize() {
+            const clientId = document.getElementById('oauth-client-id').value;
+            const redirectUri = document.getElementById('oauth-redirect-uri').value;
+
+            try {
+                const response = await fetch(
+                    `${getBaseUrl()}/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code`,
+                    { method: 'GET' }
+                );
+
+                const data = await response.json();
+
+                if (response.ok && data.code) {
+                    authCode = data.code;
+                    document.getElementById('oauth-code-value').textContent = authCode;
+                    document.getElementById('oauth-code-input').value = authCode;
+                    document.getElementById('oauth-code-display').style.display = 'block';
+                }
+
+                displayResponse('oauth-response', 'oauth-status', data, response.status);
+            } catch (error) {
+                displayResponse('oauth-response', 'oauth-status', { error: error.message }, 500);
+            }
+        }
+
+        // OAuth Token Exchange
+        async function oauthToken() {
+            const clientId = document.getElementById('oauth-client-id').value;
+            const clientSecret = document.getElementById('oauth-client-secret').value;
+            const code = document.getElementById('oauth-code-input').value;
+            const redirectUri = document.getElementById('oauth-redirect-uri').value;
+
+            if (!code) {
+                alert('Please get authorization code first (Step 1)!');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${getBaseUrl()}/oauth/token`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        grant_type: 'authorization_code',
+                        code: code,
+                        client_id: clientId,
+                        client_secret: clientSecret,
+                        redirect_uri: redirectUri
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.access_token) {
+                    oauthAccessToken = data.access_token;
+                    document.getElementById('oauth-token-value').textContent = oauthAccessToken;
+                    document.getElementById('oauth-token-display').style.display = 'block';
+                }
+
+                displayResponse('oauth-response', 'oauth-status', data, response.status);
+            } catch (error) {
+                displayResponse('oauth-response', 'oauth-status', { error: error.message }, 500);
+            }
+        }
+
+        // Test OAuth Endpoint
+        async function testOauthEndpoint() {
+            if (!oauthAccessToken) {
+                alert('Please complete OAuth flow first to get an access token!');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${getBaseUrl()}/api/oauth/data`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${oauthAccessToken}`
+                    }
+                });
+
+                const data = await response.json();
+                displayResponse('oauth-response', 'oauth-status', data, response.status);
+            } catch (error) {
+                displayResponse('oauth-response', 'oauth-status', { error: error.message }, 500);
+            }
+        }
+
+        // Test Public Endpoint
+        async function testPublicEndpoint() {
+            try {
+                const response = await fetch(`${getBaseUrl()}/api/public`, {
+                    method: 'GET'
+                });
+
+                const data = await response.json();
+                displayResponse('public-response', 'public-status', data, response.status);
+            } catch (error) {
+                displayResponse('public-response', 'public-status', { error: error.message }, 500);
+            }
+        }
+    </script>
+</body>
+
+</html>
